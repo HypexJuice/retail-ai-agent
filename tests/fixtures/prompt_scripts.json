@@ -1,0 +1,263 @@
+{
+  "prompt_1": {
+    "description": "Ring up two Classic Tees, Blue Medium, and one Canvas Tote",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "cmd_create_sale",
+        "arguments": {
+          "items": [
+            {"sku": "TEE-BLU-M", "quantity": 2},
+            {"sku": "TOTE", "quantity": 1}
+          ],
+          "order_date": "2026-06-19",
+          "payment_method": "cash",
+          "customer_id": null,
+          "customer_name": null,
+          "order_discount_pct": 0
+        }
+      }
+    ],
+    "assert_response_contains": ["68.00", "O-1016"],
+    "assert_session": {"last_order_id": "O-1016"}
+  },
+  "prompt_2": {
+    "description": "Ring up ten Canvas Totes — insufficient stock",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "cmd_create_sale",
+        "arguments": {
+          "items": [{"sku": "TOTE", "quantity": 10}],
+          "order_date": "2026-06-19",
+          "payment_method": "cash",
+          "customer_id": null,
+          "customer_name": null,
+          "order_discount_pct": 0
+        }
+      },
+      {
+        "type": "text",
+        "content": "Only 4 totes are in stock."
+      }
+    ],
+    "assert_response_contains": ["4"],
+    "assert_tool_error": "INSUFFICIENT_STOCK"
+  },
+  "prompt_3": {
+    "description": "Hoodie medium for Sarah Chen — search and customer lookup",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "query_search_products",
+        "arguments": {"product_name": "hoodie", "size": "medium"}
+      },
+      {
+        "type": "tool",
+        "name": "query_get_customer",
+        "arguments": {"name": "Sarah Chen"}
+      },
+      {
+        "type": "text",
+        "content": "Two medium hoodies match (gray and navy). Customer Sarah Chen is C-001."
+      }
+    ],
+    "assert_response_contains": ["gray", "C-001"]
+  },
+  "prompt_5": {
+    "description": "Receive 40 of 50 totes on open PO",
+    "steps": [
+      {
+        "type": "tool_batch",
+        "calls": [
+          {
+            "name": "cmd_create_reorders",
+            "arguments": {"order_date": "2026-06-19"}
+          },
+          {
+            "name": "cmd_receive_purchase_order",
+            "arguments": {
+              "po_id": "last",
+              "quantity_received": 40,
+              "receive_date": "2026-06-19"
+            }
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "content": "Received 40 units; PO remains open at 40/50."
+      }
+    ],
+    "assert_response_contains": ["40", "open"]
+  },
+  "prompt_4": {
+    "description": "Reorder below reorder point",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "cmd_create_reorders",
+        "arguments": {"order_date": "2026-06-19"}
+      }
+    ],
+    "assert_response_contains": ["Canvas Tote", "SUP-NW", "50", "7.00"]
+  },
+  "prompt_6": {
+    "description": "Return good hoodie from O-1006",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "cmd_create_return",
+        "arguments": {
+          "order_id": "O-1006",
+          "sku": "HOOD-NVY-L",
+          "quantity": 1,
+          "condition": "good",
+          "return_date": "2026-06-19"
+        }
+      }
+    ],
+    "assert_response_contains": ["54.00", "restocked"]
+  },
+  "prompt_7": {
+    "description": "Return damaged tote from O-1006",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "cmd_create_return",
+        "arguments": {
+          "order_id": "O-1006",
+          "sku": "TOTE",
+          "quantity": 1,
+          "condition": "damaged",
+          "return_date": "2026-06-19"
+        }
+      }
+    ],
+    "assert_response_contains": ["16.20", "not restocked"]
+  },
+  "prompt_8": {
+    "description": "Hoodie promo then sale on 2026-06-21",
+    "steps": [
+      {
+        "type": "tool_batch",
+        "calls": [
+          {
+            "name": "cmd_create_promotion",
+            "arguments": {
+              "description": "Summer Hoodie Sale",
+              "value": "20",
+              "scope_type": "product",
+              "scope_ref": "P-HOOD",
+              "start_date": "2026-06-20",
+              "end_date": "2026-06-22",
+              "promo_type": "percent_off"
+            }
+          },
+          {
+            "name": "cmd_create_sale",
+            "arguments": {
+              "items": [{"sku": "HOOD-GRY-M", "quantity": 1}],
+              "order_date": "2026-06-21",
+              "payment_method": "cash",
+              "customer_id": null,
+              "customer_name": null,
+              "order_discount_pct": 0
+            }
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "content": "Gray Medium hoodie on 2026-06-21 costs $48.00 after the 20% promotion."
+      }
+    ],
+    "assert_response_contains": ["48.00"]
+  },
+  "prompt_9": {
+    "description": "Top five products by margin last month",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "query_top_products_by_margin",
+        "arguments": {
+          "period_start": "2026-05-01",
+          "period_end": "2026-05-31",
+          "limit": 5
+        }
+      },
+      {
+        "type": "text",
+        "content": "Top margins: P-TEE $420, P-HOOD $282, P-SOCK $120, P-TOTE $108.20, P-MUG $70."
+      }
+    ],
+    "assert_response_contains": ["420", "P-TEE"]
+  },
+  "prompt_10": {
+    "description": "Stock-out risk query",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "query_stockout_risk",
+        "arguments": {
+          "velocity_start": "2026-05-01",
+          "velocity_end": "2026-05-31",
+          "min_days_of_cover": 14
+        }
+      },
+      {
+        "type": "text",
+        "content": "P-TOTE is at risk with 4 on hand and 12 days of cover."
+      }
+    ],
+    "assert_response_contains": ["P-TOTE", "12"]
+  },
+  "hidden_sarah_spend": {
+    "description": "How much did Sarah Chen spend last month?",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "query_report",
+        "arguments": {
+          "dataset": "sales",
+          "group_by": "customer",
+          "metric": "revenue",
+          "period_start": "2026-05-01",
+          "period_end": "2026-05-31",
+          "limit": 10,
+          "sort": "desc",
+          "filter_customer_id": null,
+          "filter_product_id": null,
+          "filter_supplier_id": null
+        }
+      },
+      {
+        "type": "text",
+        "content": "Sarah Chen (C-001) spent revenue in May."
+      }
+    ],
+    "assert_response_contains": ["C-001"]
+  },
+  "hidden_sarah_orders": {
+    "description": "List Sarah Chen's orders in May",
+    "steps": [
+      {
+        "type": "tool",
+        "name": "query_list",
+        "arguments": {
+          "entity": "orders",
+          "period_start": "2026-05-01",
+          "period_end": "2026-05-31",
+          "customer_id": null,
+          "customer_name": "Sarah Chen",
+          "product_id": null,
+          "supplier_id": null,
+          "order_id": null,
+          "status": null,
+          "limit": 20
+        }
+      }
+    ],
+    "assert_response_contains": ["O-"]
+  }
+}

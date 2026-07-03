@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Test / tooling caches
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# Assignment materials (do not publish)
+README_FOR_CANDIDATES.md
+DATA_DICTIONARY.md
+data/
+
+# Generated eval artifacts
+tests/eval/

@@ -1,0 +1,41 @@
+[project]
+name = "retail-agent"
+version = "0.1.0"
+description = "Retail store agent — Postgres-backed hexagonal core with CLI entry"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.14",
+    "fastapi>=0.115",
+    "openai>=1.60",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "rich>=13.9",
+    "sqlalchemy>=2.0",
+    "structlog>=24.4",
+    "typer>=0.15",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.122",
+    "pytest>=8.3",
+]
+
+[project.scripts]
+retail-agent-seed = "retail_agent.bootstrap.seed_cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/retail_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "golden: domain golden tests against Postgres seed data",
+]
